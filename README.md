@@ -1,4 +1,5 @@
 # passgen
-a passwordgenerator utilizing the linux kernel api
+A password generator utilizing different sources of entropy
 
-## !Memory Unsafe -> will convert code base from unsafe c to c++ with lesser evil methods
+## Currently rewritting it with modern C++ practices (OOP)
+## I am also adding more platform targets
