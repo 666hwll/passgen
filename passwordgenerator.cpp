@@ -8,6 +8,10 @@
 #ifdef __linux__
     #include <sys/random.h>
 #endif
+
+#ifdef _WIN32
+    #include <wincrypt.h>
+#endif
 //#include <string.h>
 
 
@@ -41,26 +45,27 @@ int secrets (size_t x) {
 }
 
 int main() {
+
     unsigned int length_given_by_user = 1;
     std::string output_string = "";
     std::string end = "";
-    //const std::string asym = "^1jkl˝^<2ASDFGHJKL3{[]}qwertzu4P5)=?iop6IO+@~ a7ERTZUsdfg8*QWhyx9cvbnm,0°!§$&/(.-<YXCVBNM;:_|" ;
     const size_t n = 255;
 
     std::cout << "Type in the length of the password you want to be generated(X to quit): ";
-    //std::cin >> leni;
+    
     if (!(std::cin >> length_given_by_user)) {
         std::cerr << "Input isn't expected format.\n";
-        exit(1);          }
+        return 1;          }
     
 
     output_string.resize(length_given_by_user);
 
    
    for(auto index : output_string) {
-    secrets(n);
-       output_string[len-1] = char(choice); // Use choice as an index to access the asym array
+        secrets(n);
+       output_string[index] = char(choice); // Use choice as an index to access the asym array
    }
+   
    std::cout << output_string << "\n";
    //printf("%s\n", strb);
    do {

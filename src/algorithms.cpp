@@ -1,7 +1,9 @@
 
 // includes
+#include <windows.h>
+#include <wincrypt.h>
 
-
+#include <iostream>
 // end of includes
 
 class RandomNumberGenerator{
@@ -49,8 +51,7 @@ class InternetRNG : public RandomNumberGenerator {
 
 };
 
-
-class YarrowRNG : public RandomNumberGenerator {
+/*class YarrowRNG : public RandomNumberGenerator {
     //https://en.wikipedia.org/wiki/Yarrow_algorithm
     public:
         int generate_random_number(int min, int max) override {
@@ -69,14 +70,48 @@ class YarrowRNG : public RandomNumberGenerator {
         }
 
 };
-
+*/
 class WindowsRNG : public RandomNumberGenerator {
     // https://en.wikipedia.org/wiki/CryptGenRandom
+    private:
+        HCRYPTPROV provider = 0;
+
     public:
-        int generate_random_number(int min, int max) override {
-            return -1;
+        bool init_provider() {
+            if(CryptAcquireContextA(&provider, nullptr, nullptr, PROV_RSA_AES, CRYPT_VERIFYCONTEXT)) {
+                return true;
+            }
+            return false;
+
         }
 
+        
+
+        int generate_random_number(int min, int max) override {
+            int length = max - min;
+            BYTE puffer[1] = {0};
+            if(init_provider()) {
+                while(puffer[0] < min) {
+                    if(CryptGenRandom(provider, 1, puffer)) {
+
+                    }
+                }
+                return (puffer[0] % max);
+                
+                
+            }
+            return -1;
+
+        }
+
+        ~WindowsRNG() {
+    //        BOOL CryptReleaseContext()
+  //[in] HCRYPTPROV hProv,
+  //[in] DWORD      dwFlags
+               if (provider) {
+        CryptReleaseContext(provider, 0);
+    }
+        }
 };
 
 class LinuxRNG : public RandomNumberGenerator {
@@ -89,3 +124,9 @@ class LinuxRNG : public RandomNumberGenerator {
         }
 
 };
+
+int main() {
+    WindowsRNG p1;
+    std::cout << "Random number: " << p1.generate_random_number(0, 5) << "\n";
+
+}
